@@ -54,5 +54,5 @@ jobs:
         working-directory: ./mail-worker
         run: |
           pnpm wrangler deploy -c wrangler-pure.toml --name cloud-mail-julian --keep-vars
-          pnpm wrangler deploy -c wrangler-pure.toml --name 你的第二个worker名称 --keep-vars
-          pnpm wrangler deploy -c wrangler-pure.toml --name 你的第三个worker名称 --keep-vars
+          pnpm wrangler deploy -c wrangler-pure.toml --name cloud-mail-euorg --keep-vars
+          pnpm wrangler deploy -c wrangler-pure.toml --name cloud-mail-edukg --keep-vars
