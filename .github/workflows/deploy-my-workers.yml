@@ -53,6 +53,6 @@ jobs:
       - name: 🚀 Deploy all 3 independent Workers
         working-directory: ./mail-worker
         run: |
-          pnpm wrangler deploy -c wrangler-pure.toml --name cloud-mail-julian --keep-vars
+#          pnpm wrangler deploy -c wrangler-pure.toml --name cloud-mail-julian --keep-vars
           pnpm wrangler deploy -c wrangler-pure.toml --name cloud-mail-euorg --keep-vars
           pnpm wrangler deploy -c wrangler-pure.toml --name cloud-mail-edukg --keep-vars
