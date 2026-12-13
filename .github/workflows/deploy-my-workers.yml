@@ -1,0 +1,58 @@
+name: 🚀 Deploy My 3 Cloud-Mail Workers
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "mail-worker/**"
+      - "mail-vue/**"
+  workflow_dispatch:
+
+jobs:
+  Deploy-all-workers:
+    name: 🏗️ Build and Deploy
+    runs-on: ubuntu-latest
+
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+    steps:
+      - name: 🚚 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: ⚙ Set up pnpm
+        uses: pnpm/action-setup@v4.1.0
+        with:
+          version: 11
+
+      - name: ⚙ Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "pnpm"
+          cache-dependency-path: "./mail-worker/pnpm-lock.yaml"
+
+      - name: 📦 Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: ./mail-worker
+
+      - name: 📡 Disable wrangler telemetry
+        working-directory: ./mail-worker
+        run: pnpm wrangler telemetry disable
+
+      - name: 📝 Generate clean deploy config (Keep dashboard bindings)
+        working-directory: ./mail-worker
+        run: |
+          cp wrangler.toml wrangler-pure.toml
+          sed -i '/^\[\[d1_databases\]\]/,/^$/d' wrangler-pure.toml
+          sed -i '/^\[\[kv_namespaces\]\]/,/^$/d' wrangler-pure.toml
+          sed -i '/^\[\[r2_buckets\]\]/,/^$/d' wrangler-pure.toml
+          sed -i '/^\[vars\]/,/^$/d' wrangler-pure.toml
+
+      - name: 🚀 Deploy all 3 independent Workers
+        working-directory: ./mail-worker
+        run: |
+          pnpm wrangler deploy -c wrangler-pure.toml --name cloud-mail-julian --keep-vars
+          pnpm wrangler deploy -c wrangler-pure.toml --name 你的第二个worker名称 --keep-vars
+          pnpm wrangler deploy -c wrangler-pure.toml --name 你的第三个worker名称 --keep-vars
